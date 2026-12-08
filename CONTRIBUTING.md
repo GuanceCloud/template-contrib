@@ -1,38 +1,38 @@
-# 贡献指南
+# Contribution Guide
 
-## 组织场景
+## Organize a Scenario
 
-目录和监控器文件名使用小写英文字母、数字和连字符，例如 `kubernetes/cluster-overview` 和 `high-cpu-usage.json`。
+Write repository documentation in English, including scenario guides. Use lowercase English letters, numbers, and hyphens for directory names and monitor filenames, such as `kubernetes/cluster-overview` and `high-cpu-usage.json`.
 
 ```text
 templates/<category>/<scenario>/
 ├── README.md
-├── dashboard.json         # 可选，仪表板
-├── monitors/              # 可选，至少包含一个监控器 JSON
+├── dashboard.json         # Optional dashboard
+├── monitors/              # Optional directory with at least one monitor JSON file
 │   └── <id>.json
-└── preview.png            # 仪表板场景必需，纯监控器场景可选
+└── preview.png            # Required for dashboards, optional for monitor-only scenarios
 ```
 
-每个场景必须有一份非空的 `README.md` 和至少一种组件。仪表板使用观测云的仪表板导出格式，监控器使用监控器导出格式。每个监控器文件建议只放一条规则，便于按需导入。新增场景时更新[场景索引](README.md#场景索引)。
+Each scenario must include a non-empty `README.md` and at least one dashboard or monitor. Use Guance's dashboard export format for dashboards and its monitor export format for monitors. We recommend one rule per monitor file so users can import individual rules. When adding a scenario, update the [scenario index](README.md#scenario-index).
 
-场景说明需写明使用场景、采集器及必要配置、数据源、指标字段和标签、需替换的参数、需在目标空间重配的绑定、预期行为和实测状态。通用操作见[导入入口](#导入入口)。复用已有模板时注明来源和许可，并满足其再分发条件。
+In the scenario guide, describe the use case, collectors and required settings, data sources, metric fields and tags, parameters to replace, bindings to reconfigure in the target workspace, expected behavior, and test results. See the [import instructions](#import-instructions) for the shared workflow. If you reuse a template, credit the source, identify its license, and follow its redistribution terms.
 
-含有 `dashboard.json` 的场景须提供同级的 `preview.png`，并在场景的 `README.md` 中以相对路径嵌入，例如 `![仪表板预览](preview.png)`。预览图须清晰展示代表性图表，注明来源并按公开发布要求脱敏。纯监控器场景可选预览。
+If the scenario includes `dashboard.json`, place `preview.png` in the same directory and embed it in the scenario's `README.md` using a relative path, for example `![Dashboard preview](preview.png)`. Make sure the preview clearly shows representative charts, document where it came from, and redact sensitive details before publishing. Previews are optional for monitor-only scenarios.
 
-## 准备并验证配置
+## Prepare and Validate the Configuration
 
-1. 从有权使用的空间导出 JSON。清理凭据、客户数据和内部地址，检查工作空间 ID、数据源或索引、固定筛选值、仪表板跳转、告警通知、成员和工单绑定。需要目标空间重配的内容写入场景说明。
-2. 在获准使用的非生产空间验证导入。对仪表板记录代表性图表的时间范围、变量选择和出数情况。对监控器记录触发和恢复条件、观察时间及事件结果，确认无数据和典型误报的处理。运行证据须脱敏，缺失项填写「待验证」并说明原因。
-3. 在仓库根目录执行以下命令。需要 Python 3.10 或更新版本，使用标准库即可。
+1. Export JSON from a workspace you have permission to use. Remove credentials, customer data, and internal addresses. Check workspace IDs, data sources or indexes, fixed filter values, dashboard drill-down links, alert notifications, and bindings to members and tickets. Document any settings that users must reconfigure in the target workspace.
+2. Test the import in an authorized non-production workspace. For dashboards, record the time range, variable selections, and data shown in representative charts. For monitors, record trigger and recovery conditions, the observation period, and observed events. Check how monitors behave when there is no data and look for common false positives. Redact sensitive details from test evidence. Mark any missing results as “Pending verification” and explain why they are missing.
+3. Run the following command from the repository root using Python 3.10 or later. The script uses the standard library.
 
    ```bash
    python3 scripts/validate_templates.py
    ```
 
-4. 提交 PR，用英文填写适用的模板项目，附上验证结果。有仪表板的场景请在 PR 正文链接已嵌入预览的场景说明。
+4. Open a PR, complete the applicable sections of the template in English, and include validation results. For scenarios with a dashboard, link to the scenario guide that contains the embedded preview.
 
-GitHub Actions 的 **Validate templates** 检查在推送到 `main` 和 PR 指向 `main` 时运行同一命令。它检查场景路径、必需文件、组件的 JSON 外层结构、预览文件的 PNG 签名与块结构，以及仪表板场景 README 中的相对路径图片嵌入。根 README、贡献指南和场景说明中的常见行内 Markdown 相对链接也会校验。空间导入、数据、查询语义、告警行为、预览清晰度与脱敏情况及引用式链接由人工核对。
+The **Validate templates** GitHub Actions check runs the same command on pushes to `main` and on PRs targeting `main`. It checks scenario paths, required files, the top-level structure of component JSON files, preview PNG signatures and chunk structure, and relative-path image embeds in dashboard scenario READMEs. It also checks common inline Markdown links with relative paths in the root README, this guide, and scenario guides. Reviewers verify workspace imports, observed data, query semantics, alert behavior, preview clarity and redaction, and reference-style links manually.
 
-## 导入入口
+## Import Instructions
 
-仪表板在场景中新建并选择导入。监控器在监控器列表的设置菜单中导入，按场景说明检查配置后再启用。[观测云仪表板导入指南](https://docs.guance.com/getting-started/get-started-with-dashboards/)，[观测云监控器列表](https://docs.guance.com/monitoring/monitor/monitor-list/)。
+In **Scenarios**, create a dashboard and select the import option. To import a monitor, open the settings menu in the monitor list. Check the configuration against the scenario guide before enabling the monitor. See the [Guance dashboard import guide](https://docs.guance.com/en/getting-started/get-started-with-dashboards/) and [monitor list documentation](https://docs.guance.com/en/monitoring/monitor/monitor-list/).
