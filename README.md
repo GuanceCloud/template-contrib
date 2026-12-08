@@ -7,7 +7,6 @@
 | 分类 | 场景 | 组件 | 验证状态 |
 | --- | --- | --- | --- |
 | Kubernetes | [Kubernetes 集群总览](templates/kubernetes/cluster-overview/README.md) | 官方 Kubernetes 仪表板、脱敏预览图 | 静态检查通过，模板导入及目标空间出数待验证 |
-| Kubernetes | [Pod 健康监控](templates/kubernetes/pod-health/README.md) | Pod 持续未就绪监控器 | 静态检查通过，导入及告警待验证 |
 
 「静态检查通过」表示仓库校验已通过。空间实测状态以场景说明中的导入、图表出数和监控器事件记录为准。
 

@@ -2,7 +2,7 @@
 
 ## 组织场景
 
-目录和监控器文件名使用小写英文字母、数字和连字符，例如 `kubernetes/pod-health` 和 `pod-not-ready.json`。
+目录和监控器文件名使用小写英文字母、数字和连字符，例如 `kubernetes/cluster-overview` 和 `high-cpu-usage.json`。
 
 ```text
 templates/<category>/<scenario>/

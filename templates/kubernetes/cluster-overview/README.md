@@ -32,7 +32,7 @@
 
 ## 来源与验证记录
 
-仪表板来自观测云 `guance-public/dataflux-template` 的 `3bae906826d578894e694f249a9b5548a6bb1566` 版本，源路径为 `dashboard/zh/kubernetes/meta.json`。该文件包含完整的仪表板配置，在本仓库以 `dashboard.json` 分发，内容与源文件一致。源码许可与免责声明见 [GPL-2.0](../../../licenses/dataflux-template-GPL-2.0.txt)。[观测云发布的 Kubernetes 模板](https://static-res.guance.com/dataflux-template/dashboard/zh/kubernetes/meta.json)
+仪表板来自观测云 `guance-public/dataflux-template` 的 `3bae906826d578894e694f249a9b5548a6bb1566` 版本，源路径为 `dashboard/zh/kubernetes/meta.json`。该文件包含完整的仪表板配置，在本仓库以 `dashboard.json` 分发，内容与源文件一致。[观测云发布的 Kubernetes 模板](https://static-res.guance.com/dataflux-template/dashboard/zh/kubernetes/meta.json)
 
 | 验证项 | 状态 |
 | --- | --- |
