@@ -1,21 +1,21 @@
-# 社区模板评审 Agent
+# Community Template Review Agent
 
-## 评审范围
+## Review Scope
 
-评审 PR 中新增或修改的场景说明、仪表板、监控器、截图及场景索引。涉及校验脚本或 CI 时，核对实际检查与贡献指南是否一致。遵循[贡献指南](CONTRIBUTING.md)，先运行 `python3 scripts/validate_templates.py`，再根据变更评审组件。
+Review scenario guides, dashboards, monitors, screenshots, and scenario index entries added or changed by a PR. If the validation script or CI changes, verify that the checks match the contribution guide. Follow the [contribution guide](CONTRIBUTING.md) and run `python3 scripts/validate_templates.py` before reviewing the affected components.
 
-- **仪表板**：核对查询的数据源、字段、过滤条件、聚合、分组、时间粒度和缺失值处理是否符合图表口径。检查变量来源、默认值、联动引用和多选或空值行为，单位应与指标、量纲和换算一致。用场景中的排障问题核对代表性图表能否引导下一步排查。
-- **监控器**：核对阈值、比较方向、单位、等级、分组、检测窗口、执行频率和连续判定次数。检查恢复条件及所需周期、无数据和迟到数据的行为。结合发布、重启、短暂抖动及正常退出等适用情况评估误报，核对事件消息给出的处置动作。
-- **预览图**：检查含 `dashboard.json` 的场景是否提供同级、可公开且清晰的 `preview.png`，并以相对路径嵌入场景 README。核对图片来源、代表性图表和脱敏范围。纯监控器场景可选预览。
-- **配置语义**：比较修改前后或导出源与提交版本。保留查询、变量引用、单位、阈值、调度和事件消息等语义。对有意改变行为的差异要求说明理由。禁止为通过静态校验而改写未知字段或删除有效配置。
-- **脱敏和迁移**：检查 JSON、文档和图片是否含凭据、客户数据、内部地址或真实环境标识。核对工作空间、数据源、索引、固定标签值、跳转链接、告警策略、通知对象、成员和工单等跨环境绑定。要求文档说明目标空间的重配步骤和需要验证的默认值。
+- **Dashboards.** Verify that query data sources, fields, filters, aggregations, grouping, time granularity, and handling of missing values match what each chart measures. Check variable sources, defaults, dependencies, and behavior with multiple selections or no selection. Verify that units match the measurements and scaling. Use the scenario's troubleshooting questions to check whether representative charts help users decide what to investigate next.
+- **Monitors.** Check thresholds, comparison operators, severity levels, grouping, evaluation periods, and consecutive evaluation counts. Verify recovery conditions, required time windows, no-data behavior, and handling of delayed data. Consider false positives during deployments, restarts, short-lived fluctuations, or normal exits, as applicable. Check that event messages tell responders what action to take.
+- **Previews.** For scenarios with `dashboard.json`, check for a clear, publicly shareable `preview.png` in the same directory and a relative-path image embed in the scenario README. Verify the image source, representative charts, and redaction. Previews are optional for monitor-only scenarios.
+- **Configuration semantics.** Compare the submitted configuration with the previous version or the original export. Preserve the behavior of queries, variable references, units, thresholds, schedules, and event messages. Require a rationale for intentional behavior changes. Preserve unknown fields and valid settings when addressing static validation failures.
+- **Redaction and migration.** Check JSON files, documentation, and images for credentials, customer data, internal addresses, and real environment identifiers. Review settings that can vary by workspace, including workspace IDs, data sources, indexes, fixed filter values, dashboard drill-down links, alert routing, and bindings to members and tickets. Require the scenario guide to document what to reconfigure and which defaults to verify in the target workspace.
 
-## 评审输出
+## Review Output
 
-每项问题注明影响、可复查的证据和文件位置。优先引用 `路径:行号`，也可用 JSON Pointer 精确定位配置，例如 `dashboard.json` 中的 `/main/charts/0/queries/0`。说明问题触发条件和期望行为，先列影响导入、数据准确性、安全或告警的事项。
+For each finding, state the impact, provide evidence that others can verify, and cite the file location. Prefer `path:line` references. For JSON, a JSON Pointer such as `/main/charts/0/queries/0` in `dashboard.json` can identify the location. Explain what triggers the issue and the expected behavior. List issues affecting imports, data accuracy, security, or alerts first.
 
-记录实际运行的静态检查与结果。单独核对非生产空间的导入、代表性图表出数与变量联动，以及监控器触发、恢复、无数据等实测证据。没有证据的适用项标为「待验证」，写明所缺证据，且不得推断实测通过。测试仅在授权的空间进行，评审记录使用脱敏证据。
+Record the static checks you ran and their results. Verify evidence for imports in a non-production workspace, data shown in representative charts, interactions between variables, and monitor trigger, recovery, and no-data behavior. Mark applicable items without evidence as “Pending verification” and state what evidence is missing. Report a test as passed only when evidence supports it. Test only in authorized workspaces and redact sensitive details from review evidence.
 
-来自现有界面的预览可作为画面中图表出数的证据。模板导入、下钻和告警仍需各自的实测记录。
+A preview captured from an existing interface can show that the displayed charts had data at the time. Template imports, drill-downs, and alerts each require their own test records.
 
-评审 Agent 提供发现和证据。批准和合并由仓库维护者负责。
+The review agent reports findings and evidence. Repository maintainers handle approval and merging.

@@ -1,17 +1,17 @@
-# 观测云社区模板
+# Guance Community Templates
 
-在这里按场景查找观测云仪表板和监控器。场景说明列出采集依赖、环境绑定和验证记录。导入前请核对目标空间的指标、字段和标签。[导入入口](CONTRIBUTING.md#导入入口)
+Find Guance dashboards and monitors by scenario. Each scenario guide covers data collection requirements, workspace-specific settings, and validation results. Before importing a template, check that the target workspace has the required metrics, fields, and tags. See the [import instructions](CONTRIBUTING.md#import-instructions).
 
-## 场景索引
+## Scenario Index
 
-| 分类 | 场景 | 组件 | 验证状态 |
+| Category | Scenario | Components | Validation Status |
 | --- | --- | --- | --- |
-| Kubernetes | [Kubernetes 集群总览](templates/kubernetes/cluster-overview/README.md) | 官方 Kubernetes 仪表板、脱敏预览图 | 静态检查通过，模板导入及目标空间出数待验证 |
+| Kubernetes | [Kubernetes Cluster Overview](templates/kubernetes/cluster-overview/README.md) | Official Kubernetes dashboard and redacted preview | Static checks passed. Template import and chart data in the target workspace are pending verification. |
 
-「静态检查通过」表示仓库校验已通过。空间实测状态以场景说明中的导入、图表出数和监控器事件记录为准。
+“Static checks passed” refers to the repository checks. See each scenario guide for workspace test results, including imports, chart data, and monitor events.
 
-## 参与贡献
+## Contributing
 
-阅读[贡献指南](CONTRIBUTING.md)，按场景提交一个仪表板、一个或多个监控器，或同时提交两类组件。[评审约定](AGENTS.md)列出了组件评审和证据要求。
+Read the [contribution guide](CONTRIBUTING.md) to submit a dashboard, one or more monitors, or both for a scenario. The [review guidelines](AGENTS.md) describe what reviewers check and what evidence to provide.
 
-包含 `dashboard.json` 的场景须提供同级、清晰且可公开的 `preview.png`，并在场景的 `README.md` 中通过相对路径嵌入。纯监控器场景可选预览。
+If a scenario includes a `dashboard.json` file, put a clear, publicly shareable `preview.png` in the same directory and embed it in the scenario's `README.md` using a relative path. Previews are optional for monitor-only scenarios.
