@@ -3,12 +3,16 @@
 
 import json
 import re
+import struct
 import sys
+import zlib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-INLINE_LINK = re.compile(r'(?<!\\)\[[^\]\n]*\]\((<[^>\n]+>|[^\s()<>]+)(?:\s+"[^"]*")?\)')
+INLINE_LINK = re.compile(
+    r'(?<!\\)(?P<image>!)?\[[^\]\n]*\]\((?P<destination><[^>\n]+>|[^\s()<>]+)(?:\s+"[^"]*")?\)'
+)
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -44,7 +48,7 @@ def check_json(path, report):
                 report(path, f"/checkers/{index}/jsonScript 必须是非空对象")
 
 
-def check_readme(path, root, report):
+def check_readme(path, root, report, require_preview=False):
     if path.is_symlink():
         report(path, "文档须直接存放在仓库中")
         return
@@ -59,6 +63,7 @@ def check_readme(path, root, report):
         return
 
     fence = ""
+    has_preview = False
     for number, line in enumerate(document.splitlines(), start=1):
         marker = FENCE.match(line)
         if fence:
@@ -70,7 +75,7 @@ def check_readme(path, root, report):
             continue
         line = re.sub(r"(`+).*?\1", "", line)
         for match in INLINE_LINK.finditer(line):
-            destination = match[1].strip("<>")
+            destination = match["destination"].strip("<>")
             # 只核对相对文件目标。URL 和页面锚点由人工核对。
             if destination.startswith(("/", "#", "?")) or re.match(
                 r"^[A-Za-z][A-Za-z0-9+.-]*:", destination
@@ -80,17 +85,59 @@ def check_readme(path, root, report):
             try:
                 target = (path.parent / relative_path).resolve()
                 if target.is_relative_to(root) and target.exists():
+                    if match["image"] and target == path.parent / "preview.png":
+                        has_preview = True
                     continue
             except (OSError, RuntimeError, ValueError):
                 pass
             report(path, f"本地链接目标无效：{destination}", number)
 
+    if require_preview and not has_preview:
+        report(path, "仪表板场景必须嵌入同级预览图（例如 ![仪表板预览](preview.png)）")
+
+
+def is_png(data):
+    """检查 PNG 签名、必需的块和块校验和。"""
+    if not data.startswith(PNG_SIGNATURE):
+        return False
+
+    offset = len(PNG_SIGNATURE)
+    has_image_data = False
+    while offset + 12 <= len(data):
+        length, chunk = struct.unpack_from(">I4s", data, offset)
+        payload = offset + 8
+        end = payload + length
+        if end + 4 > len(data):
+            return False
+        (checksum,) = struct.unpack_from(">I", data, end)
+        if zlib.crc32(data[offset + 4 : end]) != checksum:
+            return False
+        if offset == len(PNG_SIGNATURE):
+            if chunk != b"IHDR" or length != 13:
+                return False
+            width, height = struct.unpack_from(">II", data, payload)
+            if not width or not height:
+                return False
+        elif chunk == b"IHDR":
+            return False
+        elif chunk == b"IDAT" and length:
+            has_image_data = True
+        elif chunk == b"IEND":
+            return length == 0 and has_image_data and end + 4 == len(data)
+        offset = end + 4
+    return False
+
 
 def check_scenario(scenario, root, report):
     files = {entry.name: entry for entry in scenario.iterdir()}
+    dashboard = files.get("dashboard.json")
+    require_preview = dashboard is not None and dashboard.is_file()
+    if require_preview and "preview.png" not in files:
+        report(scenario / "preview.png", "仪表板场景必须包含同级 preview.png 文件")
+
     readme = files.get("README.md")
     if readme and not readme.is_symlink() and readme.is_file():
-        check_readme(readme, root, report)
+        check_readme(readme, root, report, require_preview=require_preview)
     else:
         report(scenario / "README.md", "场景必须包含 README.md 文件")
 
@@ -117,9 +164,11 @@ def check_scenario(scenario, root, report):
                 else:
                     components.append(monitor)
         elif name == "preview.png" and entry.is_file():
-            with entry.open("rb") as image:
-                if image.read(len(PNG_SIGNATURE)) != PNG_SIGNATURE:
-                    report(entry, "预览文件缺少 PNG 签名")
+            try:
+                if not is_png(entry.read_bytes()):
+                    report(entry, "预览文件必须是非空且块结构完整的 PNG")
+            except OSError as exc:
+                report(entry, f"无法读取预览文件：{exc}")
         else:
             report(entry, "场景中只允许 README.md、dashboard.json、monitors/ 和 preview.png")
 

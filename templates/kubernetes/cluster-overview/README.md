@@ -2,6 +2,12 @@
 
 官方 **Kubernetes** 仪表板包含 53 张图表，分为概览、资源利用率、集群、Pod、Deployment、DaemonSet、StatefulSet、Service 和事件 9 组。排查时可先确认受影响的集群和节点，再按命名空间查看 Pod 就绪数、重启、工作负载副本和事件。
 
+## 仪表板预览
+
+![Kubernetes 集群总览及资源利用率的脱敏界面截图](preview.png)
+
+预览来自用户提供的实际界面截图，截取概览和资源利用率区段，遮盖集群与命名空间标签，保留原有计数、图例和时间序列。截图记录了当时界面中部分图表的出数。
+
 ## 仪表板采集依赖
 
 在目标空间接入以 DaemonSet 部署的 DataKit。多个集群共用一个空间时，用 `ENV_CLUSTER_NAME_K8S` 区分集群。核对下表的数据和字段。[DataKit Kubernetes 采集说明](https://docs.guance.com/integrations/container/) · [DataKit Kubernetes 部署说明](https://docs.guance.com/getting-started/datakit-via-k8s/)
